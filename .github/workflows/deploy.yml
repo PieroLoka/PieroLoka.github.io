@@ -1,4 +1,4 @@
-name: Deploy Svelte Site to Pages
+name: Deploy to Pages
 
 on:
   push:
@@ -18,38 +18,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - run: bun install
+      - run: bun run build
+
+      - uses: actions/upload-pages-artifact@v3
         with:
-          node-version: "20"
-
-      - name: Install dependencies
-        working-directory: pieroloka-page
-        run: |
-          if [ -f "bun.lock" ]; then
-            npm install
-          elif [ -f "yarn.lock" ]; then
-            yarn install
-          else
-            npm ci
-          fi
-
-      - name: Build with Vite
-        working-directory: pieroloka-page
-        run: |
-          if [ -f "yarn.lock" ]; then
-            yarn build
-          else
-            npm run build
-          fi
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./landingpage-githuborganization/dist
+          path: ./dist
 
   deploy:
     environment:
@@ -58,6 +35,5 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
